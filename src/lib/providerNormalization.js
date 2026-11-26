@@ -53,6 +53,7 @@ const SENSITIVE_SPECIFIC_KEYS = new Set([
   "zcodeJwtToken",
   "sessionToken",
   "session_token",
+  "opendesignControlKey",
   "cookie",
   "cookies",
   "authorization",

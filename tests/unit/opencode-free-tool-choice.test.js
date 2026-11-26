@@ -36,7 +36,7 @@ describe("opencode Free Muse tool_choice auto-only", () => {
     ["Claude tool named", { type: "tool", name: "get_weather" }],
     ["required", "required"],
     ["none", "none"],
-  ])("demote %s sang auto (plain và max)", (_label, choice) => {
+  ])("demotes %s to auto (plain and max)", (_label, choice) => {
     for (const model of [FREE_12, `${FREE_12}(max)`, FREE_13, `${FREE_13}(max)`]) {
       const body = responsesBody(model, structuredClone(choice));
       const out = new OpenCodeExecutor().transformRequest(model, body, true, CREDS);
@@ -46,7 +46,7 @@ describe("opencode Free Muse tool_choice auto-only", () => {
     }
   });
 
-  it("giữ auto và absent; tools/input nguyên vẹn", () => {
+  it("keeps auto and absent; tools/input intact", () => {
     const autoOut = new OpenCodeExecutor().transformRequest(
       FREE_13, responsesBody(FREE_13, "auto"), true, CREDS,
     );
@@ -67,14 +67,14 @@ describe("opencode Free Muse tool_choice auto-only", () => {
     ["future 1.4-Free", "muse-spark-1.4-contributor-free"],
     ["Go id", "muse-spark-1.3-contributor"],
     ["non-Muse", "big-pickle"],
-  ])("không đổi tool_choice của %s", (_label, model) => {
+  ])("does not change tool_choice for %s", (_label, model) => {
     const choice = { type: "function", name: "get_weather" };
     const body = responsesBody(model, structuredClone(choice));
     const out = new OpenCodeExecutor().transformRequest(model, body, true, CREDS);
     expect(out.tool_choice).toEqual(choice);
   });
 
-  it("wire: execute gửi choice auto tới /inference/v1/responses", async () => {
+  it("wire: execute sends the auto choice to /inference/v1/responses", async () => {
     proxyAwareFetch.mockClear();
     const ex = new OpenCodeExecutor();
     const body = responsesBody(FREE_13, { type: "function", name: "get_weather" });

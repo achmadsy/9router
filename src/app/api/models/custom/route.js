@@ -27,6 +27,13 @@ function sanitizeTransport(transport, type) {
   return transport.trim();
 }
 
+function sanitizeUpstreamModelId(upstreamModelId) {
+  if (typeof upstreamModelId !== "string") return null;
+  const trimmed = upstreamModelId.trim();
+  if (!trimmed || trimmed.length > 256 || /[\r\n\0]/.test(trimmed)) return null;
+  return trimmed;
+}
+
 // GET /api/models/custom - List all custom models
 export async function GET() {
   try {
@@ -41,7 +48,7 @@ export async function GET() {
 // POST /api/models/custom - Add custom model
 export async function POST(request) {
   try {
-    const { providerAlias, id, type, name, caps, targetFormat, transport } = await request.json();
+    const { providerAlias, id, type, name, caps, targetFormat, transport, upstreamModelId } = await request.json();
     if (!providerAlias || !id) {
       return NextResponse.json({ error: "providerAlias and id required" }, { status: 400 });
     }
@@ -51,11 +58,13 @@ export async function POST(request) {
     const cleanTargetFormat = VALID_TARGET_FORMATS.has(targetFormat) ? targetFormat : null;
     const cleanCaps = sanitizeCaps(caps);
     const cleanTransport = sanitizeTransport(transport, type || "llm");
+    const cleanUpstreamModelId = sanitizeUpstreamModelId(upstreamModelId);
     const added = await addCustomModel({
       providerAlias, id, type: type || "llm", name,
       ...(cleanCaps ? { caps: cleanCaps } : {}),
       ...(targetFormat !== undefined ? { targetFormat: cleanTargetFormat } : {}),
       ...(cleanTransport ? { transport: cleanTransport } : {}),
+      ...(cleanUpstreamModelId ? { upstreamModelId: cleanUpstreamModelId } : {}),
     });
     // Per-model targetFormat overrides are read synchronously per request —
     // re-pull the cache so the new/updated row applies without a restart.

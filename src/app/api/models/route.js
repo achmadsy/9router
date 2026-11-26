@@ -17,6 +17,7 @@ import {
   isOpenAICompatibleProvider,
 } from "@/shared/constants/providers";
 import { getCapabilitiesForModel } from "open-sse/providers/capabilities.js";
+import { getThinkingLevels } from "open-sse/providers/thinkingLevels.js";
 
 const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 100;
@@ -68,10 +69,15 @@ function matchesSearch(model, search) {
 }
 
 function withCapabilities(model) {
-  const c = getCapabilitiesForModel(model.capabilityProvider || model.provider, model.model);
-  const { storedCaps, capabilityProvider, ...result } = model;
+  const capabilityProvider = model.capabilityProvider || model.provider;
+  const c = getCapabilitiesForModel(capabilityProvider, model.model);
+  // Same per-model set /v1/models already publishes, so CLI-tool cards can
+  // seed thinking levels instead of guessing them (Pi, opencode).
+  const thinkingLevels = getThinkingLevels(capabilityProvider, model.model);
+  const { storedCaps, capabilityProvider: _capabilityProvider, ...result } = model;
   return {
     ...result,
+    ...(Array.isArray(thinkingLevels) && thinkingLevels.length > 0 ? { thinking_levels: thinkingLevels } : {}),
     caps: {
       vision: c.vision,
       search: c.search,

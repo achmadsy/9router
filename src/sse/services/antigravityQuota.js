@@ -45,15 +45,20 @@ export function getAntigravityModelQuota(quotas, model) {
   const family = getAntigravityModelFamily(cleanModel);
   const candidates = [];
   if (quotas[cleanModel]) candidates.push(quotas[cleanModel]);
+  // Base id → tier bucket keys, first present wins (Claude 5.5 base now maps to medium).
   const aliases = {
-    "gemini-4-argon": "gemini-4-argon-high",
-    "claude-sonnet-5-5": "claude-sonnet-5-5-high",
-    "claude-opus-5-5": "claude-opus-5-5-high",
-    "gemini-3.8-flash": "gemini-3.8-flash-medium",
-    "gemini-3.7-flash": "gemini-3.7-flash-medium",
-    "gemini-3.6-flash": "gemini-3.6-flash-medium",
+    "gemini-4-carbon": ["gemini-4-carbon-high"],
+    "gemini-4-argon": ["gemini-4-argon-high"],
+    "gemini-4-neon": ["gemini-4-neon-high"],
+    "gemini-4-hydrogen": ["gemini-4-hydrogen-high"],
+    "claude-sonnet-5-5": ["claude-sonnet-5-5-medium", "claude-sonnet-5-5-high"],
+    "claude-opus-5-5": ["claude-opus-5-5-medium", "claude-opus-5-5-high"],
+    "gemini-3.8-flash": ["gemini-3.8-flash-medium"],
+    "gemini-3.7-flash": ["gemini-3.7-flash-medium"],
+    "gemini-3.6-flash": ["gemini-3.6-flash-medium"],
   };
-  if (aliases[cleanModel] && quotas[aliases[cleanModel]]) candidates.push(quotas[aliases[cleanModel]]);
+  const aliasKey = aliases[cleanModel]?.find((key) => quotas[key]);
+  if (aliasKey) candidates.push(quotas[aliasKey]);
   if (family === "claude_gpt") candidates.push(quotas.claude_gpt_session, quotas.claude_gpt_weekly);
   else if (family === "gemini_argon") {
     candidates.push(quotas.gemini_argon_session, quotas.gemini_argon_weekly);

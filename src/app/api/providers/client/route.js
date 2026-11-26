@@ -5,6 +5,7 @@ import { isUsageApiKeyProvider, isUsageSupportedProvider, USAGE_SUPPORTED_PROVID
 import { resolveRuntimeProviderId } from "open-sse/providers/clones.js";
 import { resolveQuotaScope, connectionInScope } from "@/lib/apiKeys/quotaScope.js";
 import { groupQuotaConnections } from "@/shared/utils/quotaProviderGroups.js";
+import { isLeaseConnection } from "open-sse/services/minimaxCodeLease.js";
 
 const SAFE_FIELDS = [
   "id", "provider", "authType", "name", "email", "displayName",
@@ -48,7 +49,7 @@ function sanitize(c) {
 
 function isUsageEligible(connection) {
   return isUsageSupportedProvider(connection.provider) && (
-    connection.authType === "oauth" || isUsageApiKeyProvider(connection.provider)
+    connection.authType === "oauth" || isLeaseConnection(connection) || isUsageApiKeyProvider(connection.provider)
   );
 }
 

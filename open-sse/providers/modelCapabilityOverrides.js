@@ -1,4 +1,4 @@
-// Synchronous read side for user-supplied per-model token limits.
+// Synchronous read side for user-supplied per-model capabilities and token limits.
 // SQLite is async across adapters, so server startup installs a loader and the
 // request hot path reads this global cache. globalThis keeps Next route chunks
 // and instrumentation chunks on one shared state.
@@ -51,10 +51,18 @@ async function refresh(force = false) {
       const entries = await state.loader() || [];
       const next = new Map();
       for (const entry of entries) {
-        const caps = sanitizeModelTokenCaps(entry?.caps);
-        if (entry?.provider && entry?.model && caps) {
-          next.set(key(entry.provider, entry.model), caps);
-          next.set(key(resolveProviderAlias(entry.provider), entry.model), caps);
+        const caps = { ...(sanitizeModelTokenCaps(entry?.caps) || {}) };
+        for (const capability of ["vision", "reasoning"]) {
+          if (typeof entry?.caps?.[capability] === "boolean") {
+            caps[capability] = entry.caps[capability];
+          }
+        }
+        if (entry?.provider && entry?.model && Object.keys(caps).length) {
+          // A dedicated token-limit override must not erase custom-model flags.
+          for (const provider of new Set([entry.provider, resolveProviderAlias(entry.provider)])) {
+            const cacheKey = key(provider, entry.model);
+            next.set(cacheKey, { ...next.get(cacheKey), ...caps });
+          }
         }
       }
       state.cache = next;

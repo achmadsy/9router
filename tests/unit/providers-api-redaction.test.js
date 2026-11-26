@@ -18,6 +18,7 @@ describe("sanitizeConnectionForResponse", () => {
         idToken: "nested-id-token",
         zaiAccessToken: "nested-zai-token",
         zcodeJwtToken: "nested-jwt-token",
+        opendesignControlKey: "control-plane-secret",
         proxyPoolId: "pool-abc",
         nodeName: "Custom Node",
         region: "us-east-1",
@@ -46,6 +47,8 @@ describe("sanitizeConnectionForResponse", () => {
     expect(sanitized.providerSpecificData.idToken).toBeUndefined();
     expect(sanitized.providerSpecificData.zaiAccessToken).toBeUndefined();
     expect(sanitized.providerSpecificData.zcodeJwtToken).toBeUndefined();
+    expect(sanitized.providerSpecificData.opendesignControlKey).toBeUndefined();
+    expect(raw.providerSpecificData.opendesignControlKey).toBe("control-plane-secret");
   });
 
   it("handles null or non-object connection gracefully", () => {

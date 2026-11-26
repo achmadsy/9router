@@ -31,9 +31,12 @@ export async function getCustomModels() {
 
 // Atomic upsert inside transaction to prevent duplicate races.
 // Re-adding an existing model updates caps/name/transport without resetting omitted fields.
-export async function addCustomModel({ providerAlias, id, type = "llm", name, caps, targetFormat, transport }) {
+export async function addCustomModel({ providerAlias, id, type = "llm", name, caps, targetFormat, transport, upstreamModelId }) {
   const k = customKey(providerAlias, id, type);
   const db = await getAdapter();
+  const cleanUpstream = typeof upstreamModelId === "string" && upstreamModelId.trim()
+    ? upstreamModelId.trim()
+    : null;
   let added = false;
   db.transaction(() => {
     const row = db.get(`SELECT value FROM kv WHERE scope = 'customModels' AND key = ?`, [k]);
@@ -46,6 +49,7 @@ export async function addCustomModel({ providerAlias, id, type = "llm", name, ca
         // Explicit undefined = caller omitted it, keep prev; pass null to clear.
         ...(targetFormat !== undefined ? { targetFormat: targetFormat || null } : {}),
         ...(transport ? { transport } : {}),
+        ...(cleanUpstream ? { upstreamModelId: cleanUpstream } : {}),
       };
       db.run(`UPDATE kv SET value = ? WHERE scope = 'customModels' AND key = ?`, [stringifyJson(next), k]);
       return;
@@ -55,6 +59,7 @@ export async function addCustomModel({ providerAlias, id, type = "llm", name, ca
       ...(caps ? { caps } : {}),
       ...(targetFormat ? { targetFormat } : {}),
       ...(transport ? { transport } : {}),
+      ...(cleanUpstream ? { upstreamModelId: cleanUpstream } : {}),
     });
     db.run(`INSERT INTO kv(scope, key, value) VALUES('customModels', ?, ?)`, [k, value]);
     added = true;

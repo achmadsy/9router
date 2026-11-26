@@ -34,11 +34,14 @@ vi.mock("@/shared/constants/providers", () => ({
     beta: { id: "beta", alias: "b", name: "Beta" },
     glm: { id: "glm", alias: "glm", name: "GLM Coding" },
   },
+  ALIAS_TO_ID: { a: "alpha", b: "beta", glm: "glm" },
   getProviderAlias: (provider) => ({ alpha: "a", beta: "b", glm: "glm" })[provider] || provider,
   isOpenAICompatibleProvider: (provider) => provider.startsWith("openai-compatible-"),
   isAnthropicCompatibleProvider: (provider) => provider.startsWith("anthropic-compatible-"),
 }));
 vi.mock("open-sse/providers/capabilities.js", () => ({ getCapabilitiesForModel }));
+// Isolate route pagination work from the thinking helper's own capability lookup.
+vi.mock("open-sse/providers/thinkingLevels.js", () => ({ getThinkingLevels: vi.fn(() => null) }));
 
 const { GET } = await import("../../src/app/api/models/route.js");
 

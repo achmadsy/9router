@@ -560,7 +560,7 @@ export class OpenCodeExecutor extends BaseExecutor {
       return body;
     }
     if ((isResponsesModel(model || body?.model) || format === "openai-responses") && body && typeof body === "object") {
-      // ponytail: chỉ model đã xác nhận auto-only; mở allowlist khi có bằng chứng.
+      // ponytail: only models confirmed auto-only; widen the allowlist when evidence appears.
       if ("tool_choice" in body && body.tool_choice !== "auto"
         && this.config.quirks?.forceAutoToolChoiceModels?.includes(baseModelId(model))) {
         body.tool_choice = "auto";
